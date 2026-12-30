@@ -56,8 +56,8 @@ mysql -u root -p < schema.sql
 ```
 
 Enter your MySQL password when prompted. The script creates the database named
-`crud python` and the `users` table if they do not already exist. The database
-name contains a space and is quoted with backticks in `schema.sql`.
+`crud-task-python` and the `users` table if they do not already exist. The
+database name is quoted with backticks in `schema.sql`.
 
 The table has the requested columns: `firstname`, `lastname`, `emailid`, and
 `password`. `emailid` is the primary key so each user can be found and updated
@@ -68,7 +68,7 @@ and password values are never sent back to the browser.
 ## 4. Set database connection options
 
 Defaults are `localhost`, port `3306`, user `root`, an empty password, and
-database `crud python`. Set environment variables before starting the server
+database `crud-task-python`. Set environment variables before starting the server
 when your MySQL settings differ.
 
 Windows PowerShell:
@@ -78,8 +78,8 @@ $env:MYSQL_HOST = "localhost"
 $env:MYSQL_PORT = "3306"
 $env:MYSQL_USER = "root"
 $env:MYSQL_PASSWORD = "your-mysql-password"
-# Optional; defaults to "crud python"
-$env:MYSQL_DATABASE = "crud python"
+# Optional; defaults to "crud-task-python"
+$env:MYSQL_DATABASE = "crud-task-python"
 ```
 
 macOS or Linux:
@@ -89,8 +89,8 @@ export MYSQL_HOST=localhost
 export MYSQL_PORT=3306
 export MYSQL_USER=root
 export MYSQL_PASSWORD='your-mysql-password'
-# Optional; defaults to "crud python"
-export MYSQL_DATABASE='crud python'
+# Optional; defaults to "crud-task-python"
+export MYSQL_DATABASE='crud-task-python'
 ```
 
 Use the same terminal session to start the application so it inherits these
@@ -115,8 +115,8 @@ users table, navigation links, and delete actions. The API documentation is at
 The interface is served from `/`, its CSS and JavaScript from `/static/`, and
 the REST endpoints from `/api/users`. Use these application URLs rather than
 opening `index.html` directly: a `file://` page cannot call the API. If opened
-directly, the page displays this instruction, lets you fill in the fields but
-cannot save them, and removes any query string from its address.
+directly, the page displays startup instructions, disables the form, and
+removes any query string from its address.
 
 ## REST endpoints
 
@@ -149,10 +149,9 @@ reported as `503` responses.
 - **Cannot connect to MySQL:** Confirm MySQL is running, then check `MYSQL_HOST`,
   `MYSQL_PORT`, `MYSQL_USER`, and `MYSQL_PASSWORD`.
 - **Unknown database or table:** Run `schema.sql` and confirm `MYSQL_DATABASE`
-  is set to `crud python` (or to the database name you created).
-- **phpMyAdmin shows an empty users table:** Select the `crud python` database
-  and then its `users` table. `crud-task-python` is a different database and
-  is not the one this app uses by default.
+  is set to `crud-task-python` (or to the database name you created).
+- **phpMyAdmin shows an empty users table:** Select the `crud-task-python`
+  database and then its `users` table. The app now uses this database by default.
 - **Page does not load:** Start Uvicorn from the project directory and open
   `http://127.0.0.1:8000/`. Keep the terminal running while you use the page.
 - **Port 8000 is in use:** Start on another port, for example

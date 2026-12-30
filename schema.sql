@@ -1,5 +1,5 @@
-CREATE DATABASE IF NOT EXISTS `crud python`;
-USE `crud python`;
+CREATE DATABASE IF NOT EXISTS `crud-task-python`;
+USE `crud-task-python`;
 
 CREATE TABLE IF NOT EXISTS users (
     firstname VARCHAR(100) NOT NULL,

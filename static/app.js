@@ -198,7 +198,10 @@ if (openedFromFile) {
     fileNotice.classList.remove("hidden");
     document.querySelector("#refresh-button").disabled = true;
     document.querySelector("#docs-link").hidden = true;
-    showStatus("The API is unavailable on a file:// page.");
+    form.querySelectorAll("input, button[type='submit']").forEach((control) => {
+        control.disabled = true;
+    });
+    showStatus("Start the app with run.bat, then open it at http://127.0.0.1:8000/.");
 } else {
     loadUsers();
 }
