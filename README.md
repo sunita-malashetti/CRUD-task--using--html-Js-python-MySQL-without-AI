@@ -1,16 +1,47 @@
 # Users CRUD — FastAPI, HTML, JavaScript, and MySQL
 
-A small REST API and single-page user manager. Add, list, edit, and delete users
-without leaving the page. The interface and API are served by the same FastAPI
-application, so there is no separate front-end server or cross-origin setup.
+A small full-stack user directory. The browser UI lets you create, view, edit,
+and delete users through a FastAPI REST API backed by MySQL. FastAPI serves the
+page, JavaScript, and API from one origin, so a separate front-end server is
+not needed.
+
+## Features
+
+- Create, list, edit, and delete users
+- Validate request data with Pydantic and `EmailStr`
+- Store passwords as salted PBKDF2-HMAC-SHA256 hashes
+- Use parameterized MySQL queries
+- Display API and database errors in the page
+- Serve the UI and API together at `http://127.0.0.1:8000/`
+
+> This is a learning project, not a production authentication system. It has
+> no login, user authorization, password verification, or account recovery.
+
+## Project layout
+
+```text
+.
+├── app.py                              # FastAPI routes and MySQL operations
+├── schema.sql                          # Database and users table
+├── requirements.txt                    # Python dependencies
+├── run.bat                              # Windows launcher
+├── static/
+│   ├── index.html                       # Page and form
+│   ├── app.js                           # Fetch requests and UI behavior
+│   └── styles.css                       # Page styles
+├── PROJECT_INTERVIEW_QA.md              # Questions about this project
+└── PYTHON_FULLSTACK_INTERVIEW_QA.md     # Broader Python full-stack Q&A
+```
 
 ## Requirements
 
 - Python 3.10 or later
 - MySQL Server 8 or later
-- A terminal in the project folder
+- A terminal in the project directory
 
-## 1. Create and activate a virtual environment
+## Installation
+
+### 1. Create a virtual environment
 
 Windows PowerShell:
 
@@ -33,15 +64,23 @@ python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-## 2. Install Python packages
+`source` is a macOS/Linux shell command; use the PowerShell or Command Prompt
+commands above on Windows.
 
-```bash
+### 2. Install dependencies
+
+With the virtual environment active:
+
+```console
 python -m pip install -r requirements.txt
 ```
 
-## 3. Create the MySQL database and table
+The dependencies are FastAPI, Uvicorn, MySQL Connector/Python, and
+`email-validator` (used by Pydantic's `EmailStr` type).
 
-Run the included schema in the MySQL command-line client.
+### 3. Create the database and table
+
+Make sure MySQL is running, then execute `schema.sql`.
 
 Windows PowerShell:
 
@@ -49,86 +88,170 @@ Windows PowerShell:
 Get-Content .\schema.sql | mysql -u root -p
 ```
 
-macOS, Linux, or Windows Command Prompt:
+Windows Command Prompt, macOS, or Linux:
 
-```bash
+```console
 mysql -u root -p < schema.sql
 ```
 
-Enter your MySQL password when prompted. The script creates the database named
-`crud-task-python` and the `users` table if they do not already exist. The
-database name is quoted with backticks in `schema.sql`.
+Enter the MySQL password when prompted. The script creates the `crud-task-python`
+database and a `users` table if they do not already exist. In phpMyAdmin, select
+the `crud-task-python` database and use **Import** to run `schema.sql`.
 
-The table has the requested columns: `firstname`, `lastname`, `emailid`, and
-`password`. `emailid` is the primary key so each user can be found and updated
-without adding an extra column. The `password` column stores a salted PBKDF2
-hash, not the original password. This demo has no login/authentication feature,
-and password values are never sent back to the browser.
+The table has an auto-increment `id`, first and last names, a unique `emailid`,
+and a `password` column. The app orders the directory by descending `id`.
+The password column holds a salted hash, not the original password.
 
-## 4. Set database connection options
+> `CREATE TABLE IF NOT EXISTS` does not alter a table that already exists. If
+> you have a pre-existing table, check that it has `id`, `firstname`,
+> `lastname`, `emailid`, and `password` columns, and that email addresses are
+> unique. Back up existing data before changing a table.
 
-Defaults are `localhost`, port `3306`, user `root`, an empty password, and
-database `crud-task-python`. Set environment variables before starting the server
-when your MySQL settings differ.
+### 4. Configure the MySQL connection
 
-Windows PowerShell:
+Defaults are host `localhost`, port `3306`, user `root`, an empty password, and
+database `crud-task-python`. If these differ, set environment variables before
+starting the server.
+
+PowerShell:
 
 ```powershell
 $env:MYSQL_HOST = "localhost"
 $env:MYSQL_PORT = "3306"
 $env:MYSQL_USER = "root"
 $env:MYSQL_PASSWORD = "your-mysql-password"
-# Optional; defaults to "crud-task-python"
 $env:MYSQL_DATABASE = "crud-task-python"
 ```
 
-macOS or Linux:
+macOS/Linux:
 
 ```bash
 export MYSQL_HOST=localhost
 export MYSQL_PORT=3306
 export MYSQL_USER=root
 export MYSQL_PASSWORD='your-mysql-password'
-# Optional; defaults to "crud-task-python"
 export MYSQL_DATABASE='crud-task-python'
 ```
 
-Use the same terminal session to start the application so it inherits these
-settings. Do not commit real database credentials to source control.
+Keep credentials out of source control. Set these values in the same terminal
+session that starts Uvicorn so the server inherits them.
 
-## 5. Start and open the application
+## Run the application
 
-From the project directory (with the virtual environment activated):
+From the project directory, with the virtual environment active:
 
-```bash
+```console
 python -m uvicorn app:app --reload
 ```
 
-On Windows, after setup is complete, you can instead double-click `run.bat`.
-It starts the API and opens the application in your browser. Leave the
-“Users CRUD API” window open while using the app.
+On Windows, after creating `.venv` and installing dependencies, you can instead
+double-click [`run.bat`](./run.bat). It starts the API and opens a browser. Keep
+the **Users CRUD API** window open while you use the page.
 
-Open <http://127.0.0.1:8000/>. The single page includes the create/edit form,
-users table, navigation links, and delete actions. The API documentation is at
-<http://127.0.0.1:8000/docs>.
+Open:
 
-The interface is served from `/`, its CSS and JavaScript from `/static/`, and
-the REST endpoints from `/api/users`. Use these application URLs rather than
-opening `index.html` directly: a `file://` page cannot call the API. If opened
-directly, the page displays startup instructions, disables the form, and
-removes any query string from its address.
+- App: <http://127.0.0.1:8000/>
+- Interactive API docs: <http://127.0.0.1:8000/docs>
 
-## REST endpoints
+Do not open `static/index.html` directly. A `file://` page cannot call the API;
+the page disables its form and displays instructions in that case.
 
-| Method | URL | Action |
-| --- | --- | --- |
-| `GET` | `/api/users` | List users |
-| `GET` | `/api/users/{emailid}` | Get one user |
-| `POST` | `/api/users` | Create a user |
-| `PUT` | `/api/users/{emailid}` | Update a user; omit `password` to keep it |
-| `DELETE` | `/api/users/{emailid}` | Delete a user |
+### Check that it is running
 
-Example create request:
+In another terminal:
+
+```console
+curl http://127.0.0.1:8000/api/users
+```
+
+An empty database returns `[]`. In PowerShell, the equivalent is:
+
+```powershell
+Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/users"
+```
+
+## How the application works
+
+1. The browser requests `/`. FastAPI returns `static/index.html`.
+2. The page loads `/static/styles.css` and `/static/app.js`.
+3. JavaScript sends JSON requests to `/api/users`.
+4. FastAPI validates JSON using Pydantic models.
+5. The route runs parameterized SQL against MySQL and returns a JSON response.
+6. JavaScript updates the table using DOM nodes and text content.
+
+### Backend example
+
+`UserInput` validates a create request before the route inserts it:
+
+```python
+class UserInput(BaseModel):
+    firstname: str = Field(min_length=1, max_length=100)
+    lastname: str = Field(min_length=1, max_length=100)
+    emailid: EmailStr
+    password: str = Field(min_length=8, max_length=128)
+```
+
+The create route stores a password hash and uses SQL placeholders for values:
+
+```python
+cursor.execute(
+    "INSERT INTO users (firstname, lastname, emailid, password) "
+    "VALUES (%s, %s, %s, %s)",
+    (firstname, lastname, emailid, hash_password(password)),
+)
+```
+
+Do not build SQL by concatenating user-provided values. Parameterized queries
+keep values separate from SQL syntax.
+
+### Frontend example
+
+The form handler sends JSON to the create endpoint:
+
+```javascript
+await requestJson("/api/users", {
+    method: "POST",
+    body: JSON.stringify(user),
+});
+```
+
+`requestJson` checks the HTTP status, reads FastAPI's error detail when
+available, and returns JSON. The page renders user-provided values with
+`textContent` rather than inserting them as HTML.
+
+## API reference
+
+| Method | URL | Purpose | Success |
+| --- | --- | --- | --- |
+| `GET` | `/api/users` | List users | `200` |
+| `GET` | `/api/users/{emailid}` | Get one user | `200` |
+| `POST` | `/api/users` | Create a user | `201` |
+| `PUT` | `/api/users/{emailid}` | Update a user | `200` |
+| `DELETE` | `/api/users/{emailid}` | Delete a user | `204` |
+
+Email addresses are used as resource identifiers. URL-encode them when making
+requests from a client that does not encode path segments automatically.
+
+### Create a user
+
+PowerShell:
+
+```powershell
+$body = @{
+    firstname = "Ada"
+    lastname = "Lovelace"
+    emailid = "ada@example.com"
+    password = "choose-a-password"
+} | ConvertTo-Json
+
+Invoke-RestMethod `
+    -Uri "http://127.0.0.1:8000/api/users" `
+    -Method Post `
+    -ContentType "application/json" `
+    -Body $body
+```
+
+Equivalent JSON body:
 
 ```json
 {
@@ -139,21 +262,78 @@ Example create request:
 }
 ```
 
-Names and email are required. Passwords must be at least eight characters.
-Successful create returns `201`; duplicate email returns `409`; a missing user
-returns `404`. Database connection or query errors are logged by the server and
-reported as `503` responses.
+### List and get users
+
+```powershell
+# List
+Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/users"
+
+# Get one (encode @ as %40 in the URL)
+Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/users/ada%40example.com"
+```
+
+### Update a user
+
+First name, last name, and email are required. Leave out `password` to keep the
+existing password hash:
+
+```powershell
+$body = @{
+    firstname = "Ada"
+    lastname = "Byron"
+    emailid = "ada@example.com"
+} | ConvertTo-Json
+
+Invoke-RestMethod `
+    -Uri "http://127.0.0.1:8000/api/users/ada%40example.com" `
+    -Method Put `
+    -ContentType "application/json" `
+    -Body $body
+```
+
+### Delete a user
+
+```powershell
+Invoke-RestMethod `
+    -Uri "http://127.0.0.1:8000/api/users/ada%40example.com" `
+    -Method Delete
+```
+
+## Validation and errors
+
+- Names are required and limited to 100 characters.
+- Email must be valid; the database schema makes it unique.
+- Passwords must be between 8 and 128 characters on create.
+- During an update, omit the password to keep the current hash, or provide a
+  new password.
+- Invalid request data returns `422`.
+- A duplicate email returns `409`.
+- A missing user returns `404`.
+- Database connection/query errors are logged and return `503`.
 
 ## Troubleshooting
 
-- **Cannot connect to MySQL:** Confirm MySQL is running, then check `MYSQL_HOST`,
-  `MYSQL_PORT`, `MYSQL_USER`, and `MYSQL_PASSWORD`.
-- **Unknown database or table:** Run `schema.sql` and confirm `MYSQL_DATABASE`
-  is set to `crud-task-python` (or to the database name you created).
-- **phpMyAdmin shows an empty users table:** Select the `crud-task-python`
-  database and then its `users` table. The app now uses this database by default.
+- **`source` is not recognized in PowerShell:** `source` is for macOS/Linux.
+  Use `.\.venv\Scripts\Activate.ps1` in PowerShell, or
+  `.venv\Scripts\activate` in Command Prompt.
+- **Cannot connect to MySQL:** Confirm MySQL is running and check
+  `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, and `MYSQL_PASSWORD`.
+- **Unknown database or table:** Run `schema.sql`; check that
+  `MYSQL_DATABASE` is `crud-task-python` and that the table has the expected
+  columns.
+- **phpMyAdmin shows no records:** Select `crud-task-python` → `users`, then
+  refresh the table. The app and phpMyAdmin must refer to the same MySQL server
+  and database.
 - **Page does not load:** Start Uvicorn from the project directory and open
-  `http://127.0.0.1:8000/`. Keep the terminal running while you use the page.
+  `http://127.0.0.1:8000/`. Keep the server process running.
 - **Port 8000 is in use:** Start on another port, for example
   `python -m uvicorn app:app --reload --port 8001`, then open
   `http://127.0.0.1:8001/`.
+- **Table already exists but API says `Unknown column 'id'`:** Back up the
+  database and align its table structure with `schema.sql`. `CREATE TABLE IF
+  NOT EXISTS` does not migrate an existing table automatically.
+
+## Interview preparation
+
+- [Project interview questions and answers](./PROJECT_INTERVIEW_QA.md)
+- [Common Python full-stack interview questions and answers](./PYTHON_FULLSTACK_INTERVIEW_QA.md)

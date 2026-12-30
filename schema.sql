@@ -2,8 +2,9 @@ CREATE DATABASE IF NOT EXISTS `crud-task-python`;
 USE `crud-task-python`;
 
 CREATE TABLE IF NOT EXISTS users (
+    id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
     firstname VARCHAR(100) NOT NULL,
     lastname VARCHAR(100) NOT NULL,
-    emailid VARCHAR(254) NOT NULL PRIMARY KEY,
+    emailid VARCHAR(254) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL
 );
