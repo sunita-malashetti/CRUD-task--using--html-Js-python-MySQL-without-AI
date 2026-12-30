@@ -16,7 +16,7 @@ logger = logging.getLogger(__name__)
 
 ROOT_DIR = Path(__file__).resolve().parent
 STATIC_DIR = ROOT_DIR / "static"
-DATABASE_NAME = os.getenv("MYSQL_DATABASE", "crud python")
+DATABASE_NAME = os.getenv("MYSQL_DATABASE", "crud-task-python")
 PASSWORD_HASH_ITERATIONS = 600_000
 
 app = FastAPI(title="Users CRUD API")
@@ -99,7 +99,7 @@ def home():
 @app.get("/api/users", response_model=list[UserView])
 def list_users():
     rows, _ = run_query(
-        "SELECT firstname, lastname, emailid FROM users ORDER BY lastname, firstname",
+        "SELECT firstname, lastname, emailid FROM users ORDER BY id DESC",
         fetch=True,
     )
     return rows
